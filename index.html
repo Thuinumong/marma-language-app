@@ -2106,6 +2106,63 @@ main#body .grammar-cats .tab, main .grammar-cats .tab {
 #body .cat-table{margin-bottom:10px}
 #body .cat-table-add{padding:5px 11px;border:1px dashed var(--bd);border-radius:8px;background:transparent;color:var(--tx);font-size:.76rem;cursor:pointer}
 </style>
+
+<style id="ml-category-view-sort-breadcrumb-scroll-v2">
+#body .ml-category-crumb{display:inline-block;font-size:.76rem;font-weight:600;color:var(--mu);vertical-align:middle;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#body .ml-category-back{font-size:.82rem;padding:6px 10px;margin:2px 0 7px}
+#body .vbar{gap:5px 8px;margin:5px 0 8px;padding:5px 8px;border:1px solid var(--bd);border-radius:11px;background:var(--sf)}
+#body .vbar button,#body .vbar select{font-size:.8rem;padding:5px 8px}
+#body table caption{text-align:left!important;margin:5px 0 10px!important;width:100%;min-width:0}
+#ml-page-scrollbar{width:22px;right:1px}
+#ml-page-scrollbar .ml-track{right:5px;width:9px;background:rgba(90,105,105,.25);border:1px solid rgba(80,95,95,.22)}
+#ml-page-scrollbar .ml-thumb{width:9px;min-height:42px;background:linear-gradient(180deg,#087d78,#0f5c5a);box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px #0003}
+#ml-page-scrollbar.ml-visible{opacity:1}
+@media(max-width:600px){
+ #body .ml-category-crumb{font-size:.72rem}
+ #ml-page-scrollbar{right:0;width:20px}
+ #ml-page-scrollbar .ml-track{right:4px;width:8px}
+ #ml-page-scrollbar .ml-thumb{width:8px}
+}
+</style>
+<script id="ml-mobile-back-reliability-v2">
+(()=>{
+  // Keep browser/device Back synchronized with the app's own navigation state.
+  let lastTouch=0;
+  const goBack=()=>{
+    const before=JSON.stringify({tab:S.tab,sub:S.sub,view:S.view,cat:S.wcat,scat:S.ssub,vcat:S.vcat,lit:S.lcat,grammar:S.grammarCat});
+    if(history.state&&history.state.nav){history.back();return true}
+    if(S.sub){S.sub='';render();return true}
+    if(S.tab==='word'&&S.catLanding&&S.catLanding.word===false){S.catLanding.word=true;S.wcat='all';body();return true}
+    if(S.tab==='sent'&&S.catLanding&&S.catLanding.sent===false){S.catLanding.sent=true;S.ssub='all';body();return true}
+    if(S.tab==='vocab'&&S.catLanding&&S.catLanding.vocab===false){S.catLanding.vocab=true;S.vcat='all';body();return true}
+    if(S.tab==='grammar'&&S.grammarLanding===false){S.grammarLanding=true;S.grammarCat='__landing__';body();return true}
+    if(S.tab==='lit'&&S.litLanding===false){S.litLanding=true;S.lcat='__landing__';body();return true}
+    return false;
+  };
+  // Add a same-document history checkpoint so Android/iOS browser Back works
+  // even when the app was opened directly on a deep view.
+  try{
+    if(!history.state||!history.state.nav){
+      history.replaceState({...(history.state||{}),mlBackRoot:true},'');
+      history.pushState({...(history.state||{}),mlBackGuard:true},'');
+    }
+  }catch(_){}
+  addEventListener('popstate',()=>{
+    if(Date.now()-lastTouch<120)return;
+    lastTouch=Date.now();
+    // Existing app popstate handler handles normal navigation. This fallback
+    // only restores the category landing if no app navigation snapshot exists.
+    if(!history.state||!history.state.nav){
+      if(S.tab==='word'&&S.catLanding?.word===false){S.catLanding.word=true;S.wcat='all';body()}
+      else if(S.tab==='sent'&&S.catLanding?.sent===false){S.catLanding.sent=true;S.ssub='all';body()}
+      else if(S.tab==='vocab'&&S.catLanding?.vocab===false){S.catLanding.vocab=true;S.vcat='all';body()}
+      else if(S.tab==='grammar'&&S.grammarLanding===false){S.grammarLanding=true;S.grammarCat='__landing__';body()}
+      else if(S.tab==='lit'&&S.litLanding===false){S.litLanding=true;S.lcat='__landing__';body()}
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
 
@@ -2271,17 +2328,17 @@ main nav.tabs.grammar-cats > .tab {
  window.wordPage=function(){
   if(!S.catLanding||S.catLanding.word!==false)return genericLanding('word',t('dict'),'📖');
   const L=sortItems(catFilter('word',DB.words),getSort('dict'));
-  return `<h2>${t('dict')}</h2>${back()}${addBox('words')}${L.length?`<div class="wgrid">${L.map(i=>card('words',i,false)).join('')}</div>`:`<p class="note">${t('empty')}</p>`}`;
+  return `<h2>${t('dict')} <small class="ml-category-crumb">› ${esc(catCur('word')==='all'?'All':(catList('word').find(x=>String(x.id)===String(catCur('word')))?.name||catCur('word')))}</small></h2>${back()}${bar('word',true)}${addBox('words')}${L.length?`<div class="wgrid">${L.map(i=>card('words',i,false)).join('')}</div>`:`<p class="note">${t('empty')}</p>`}`;
  };
  window.sentPage=function(){
   if(!S.catLanding||S.catLanding.sent!==false)return genericLanding('sent',t('sent'),'💬');
   const L=sortItems(catFilter('sent',DB.sentences),getSort('sent'));
-  return `<h2>${t('sent')}</h2>${back()}${addBox('sentences')}${L.length?L.map(i=>card('sentences',i,false)).join(''):`<p class="note">${t('empty')}</p>`}${catTables((DB.ssubs||[]).find(x=>String(x.id)===String(catCur('sent'))))}`;
+  return `<h2>${t('sent')} <small class="ml-category-crumb">› ${esc(catCur('sent')==='all'?'All':(catList('sent').find(x=>String(x.id)===String(catCur('sent')))?.name||catCur('sent')))}</small></h2>${back()}${bar('sent',true)}${addBox('sentences')}${L.length?L.map(i=>card('sentences',i,false)).join(''):`<p class="note">${t('empty')}</p>`}${catTables((DB.ssubs||[]).find(x=>String(x.id)===String(catCur('sent'))))}`;
  };
  window.vocabPage=function(){
   if(!S.catLanding||S.catLanding.vocab!==false)return genericLanding('vocab',t('vocab'),'🖼️');
   const adm=isAdmin(),L=sortItems(catFilter('vocab',DB.vocab),getSort('vocab'));
-  return `<h2>${t('vocab')}</h2>${back()}${adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:''}${adm&&S.vf?vform():''}${L.length?L.map(vcard).join(''):`<p class="note">${t('empty')}</p>`}`;
+  return `<h2>${t('vocab')} <small class="ml-category-crumb">› ${esc(catCur('vocab')==='all'?'All':(catList('vocab').find(x=>String(x.id)===String(catCur('vocab')))?.name||catCur('vocab')))}</small></h2>${back()}${bar('vocab',true)}${adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:''}${adm&&S.vf?vform():''}${L.length?L.map(vcard).join(''):`<p class="note">${t('empty')}</p>`}`;
  };
  window.grammarPage=function(){
   if(S.grammarLanding!==false)return grammarLanding();
