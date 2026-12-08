@@ -2107,9 +2107,9 @@ main#body .grammar-cats .tab, main .grammar-cats .tab {
 #body .ml-category-landing .ml-category-tile small{margin:2px 0 0!important;font-size:.68rem!important;line-height:1.2}
 #body .ml-category-landing .ml-category-pencil{width:auto!important;height:auto!important;top:auto!important;right:4px!important;bottom:3px!important;padding:1px 5px!important;border:0!important;border-radius:5px!important;background:#0003!important;color:#fff!important;font-size:.6rem!important;line-height:1.4}
 #body .ml-category-landing .ml-gram-menu{top:100%}
-#body .sang-add-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:60;width:min(260px,calc(100vw - 32px))}
-#body .sang-add-bar .btn{width:100%;margin:0;box-shadow:0 4px 14px #0005}
-#body:has(.sang-add-bar){padding-bottom:90px!important}
+#body .sang-add-bar{position:static;grid-column:1/-1;width:min(260px,100%);margin:16px auto 4px}
+#body .sang-add-bar .btn{width:100%;margin:0}
+
 #body:has(#newTableBox:not([style*="display:none"]):not([style*="display: none"])) .sang-add-bar{display:none}
 #body #newTableBox,#body #catTableBox{grid-column:1/-1;min-width:0;scroll-margin-top:8px}
 #body .cat-tables{grid-column:1/-1;min-width:0;margin-top:10px}
@@ -2155,6 +2155,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#app.shell main::-webkit-scrollb
 #body .home-grid.ml-category-landing{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;grid-auto-rows:124px!important;gap:10px!important}
 #body .home-grid.ml-category-landing .ml-category-tile b{font-size:1.1rem!important}
 #body .home-grid.ml-category-landing .ml-category-tile small{font-size:.84rem!important;margin-top:6px!important}
+</style>
+
+<style id="ml-landscape-full-height">
+/* Wide / landscape layout: keep the app as tall as the screen at any pinch-zoom level. */
+@media (min-width:750px){
+ #app.shell{height:calc(100vh / var(--ml-user-zoom,1))!important;height:calc(100dvh / var(--ml-user-zoom,1))!important}
+}
 </style>
 </body>
 </html>
