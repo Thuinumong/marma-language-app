@@ -2149,6 +2149,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#app.shell main::-webkit-scrollb
 #ml-page-scrollbar .ml-thumb::before{content:"";position:absolute;top:0;bottom:0;right:3px;width:14px;border-radius:10px;background:var(--pr,#0F5C5A);box-shadow:0 0 0 1px #fff8,0 1px 5px #0004}
 @media print{#ml-page-scrollbar{display:none!important}}
 </style>
+
+<style id="ml-bigger-game-category-boxes">
+/* Games & Quiz category boxes: two larger boxes per row on phones. */
+#body .home-grid.ml-category-landing{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;grid-auto-rows:124px!important;gap:10px!important}
+#body .home-grid.ml-category-landing .ml-category-tile b{font-size:1.1rem!important}
+#body .home-grid.ml-category-landing .ml-category-tile small{font-size:.84rem!important;margin-top:6px!important}
+</style>
 </body>
 </html>
 
