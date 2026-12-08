@@ -720,10 +720,10 @@ function litPage(){
  const pn=pins(),lm=getSort('lit'),pt=p=>(p.title||p.body||'').trim();let ps=DB.lit.posts.filter(p=>S.lcat==='all'||p.cat===S.lcat);if(lm==='old')ps=[...ps].reverse();else if(lm==='az')ps=[...ps].sort((a,b)=>pt(a).localeCompare(pt(b),'bn'));ps=ps.sort((a,b)=>(pn.includes(b.id)?1:0)-(pn.includes(a.id)?1:0));
  return `<h2>${t('lit')}</h2>${bar('lit',true)}<div><button class="chip ${S.lcat==='all'?'on':''}" data-act="lcat" data-c="all">${t('all')}</button>${DB.lit.cats.map(c=>chipW(S.lcat===c.id,'lcat',`data-c="${c.id}"`,esc(catName(c)),'lit',c.id,isAdmin())).join('')}</div>${isAdmin()?(()=>{const eo=S.cedt&&S.cedt.k==='lit'?DB.lit.cats.find(x=>x.id===S.cedt.id):null;return (eo?`<div class="card"><b>${t('edit')}</b><input class="in" id="ke_en" placeholder="${t('catEn')}" value="${esc(eo.en||'')}"><input class="in" id="ke_bn" placeholder="${t('catBn')}" value="${esc(eo.bn||'')}"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="litsave" data-c="${eo.id}">${t('update')}</button>${isMain()?`<button class="btn sm dng" data-act="delcat" data-id="${eo.id}">${t('catDel')}</button>`:''}<button class="btn sm ghost" data-act="catcancel">${t('cancel')}</button></div></div>`:'')+`<div class="card"><input class="in" id="k_en" placeholder="${t('catEn')}"><input class="in" id="k_bn" placeholder="${t('catBn')}"><button class="btn" data-act="addcat">${t('catAdd')}</button></div>`})():''}<button class="btn" data-act="newpost">＋ ${t('createPost')}</button>${ps.map(post).join('')||`<p class="note">${t('noPosts')}</p>`}`}
 let NAVK=null,NAVST=[],NAVPOP=false,NAVSKIP=0;
-const NAVF=['view','tab','sub','pf','pcat','tid','edit','col','inl','open','lcat','ssub','wcat','vcat','vf','uid','uret','cedit','dir'];
+const NAVF=['view','tab','sub','pf','pcat','tid','edit','col','inl','open','lcat','ssub','wcat','vcat','vf','uid','uret','cedit','dir','catLanding','grammarLanding','litLanding','gsrc','grammarCat'];
 const navSnap=()=>{const o={};NAVF.forEach(k=>o[k]=S[k]===undefined?null:S[k]);o.g=!!S.game;return o};
-const navKey=o=>[o.view==='app'?'app':o.view,o.tab,o.sub,o.pf,o.tid,o.edit,o.vf,o.uid,o.lcat,o.cedit,o.g?1:0].join('|');
-const navRoot=o=>o.view==='app'&&!o.sub&&!o.pf&&!o.tid&&!o.edit&&!o.vf&&!o.g&&(!o.lcat||o.lcat==='all');
+const navKey=o=>[o.view==='app'?'app':o.view,o.tab,o.sub,o.pf,o.tid,o.edit,o.vf,o.uid,o.lcat,o.cedit,o.g?1:0,JSON.stringify([o.catLanding,o.grammarLanding,o.litLanding,o.gsrc,o.grammarCat,o.ssub,o.wcat,o.vcat])].join('|');
+const navRoot=o=>o.view==='app'&&o.tab==='home'&&!o.sub&&!o.pf&&!o.tid&&!o.edit&&!o.vf&&!o.g;
 function navSync(){if(NAVPOP)return;let o,k;try{o=navSnap();k=navKey(o)}catch(e){return}
  const st={nav:o};
  if(NAVK===null){try{history.replaceState(st,'')}catch(e){}NAVK=k;NAVST=[k];return}
@@ -732,16 +732,16 @@ function navSync(){if(NAVPOP)return;let o,k;try{o=navSnap();k=navKey(o)}catch(e)
  const grp=x=>x.startsWith('app')?'a':'x';
  if(grp(k)!==grp(NAVK)){try{history.replaceState(st,'')}catch(e){}NAVST=[k]}
  else if(prev===k){NAVSKIP++;NAVST.pop();try{history.back()}catch(e){NAVSKIP--}}
- else if(navRoot(o)&&NAVLAST_ROOT&&o.tab!=='dict'){try{history.replaceState(st,'')}catch(e){}NAVST[NAVST.length-1]=k}
+ else if(navRoot(o)&&NAVLAST_ROOT){try{history.replaceState(st,'')}catch(e){}NAVST[NAVST.length-1]=k}
  else{try{history.pushState(st,'')}catch(e){}NAVST.push(k)}
- NAVK=k;NAVLAST_ROOT=navRoot(o)&&o.tab!=='dict'}
+ NAVK=k;NAVLAST_ROOT=navRoot(o)}
 let NAVLAST_ROOT=false;
 addEventListener('popstate',e=>{if(NAVSKIP>0){NAVSKIP--;return}
  const o=e.state&&e.state.nav;if(!o)return;let n=Object.assign({},o);
  if(user()){if(n.view!=='app')Object.assign(n,{view:'app',tab:'home',sub:'',pf:null})}else if(n.view==='app')n.view='signin';
  try{syncT();save()}catch(x){}
  const k=navKey(n),i=NAVST.lastIndexOf(k);if(i>=0)NAVST.length=i+1;else NAVST.push(k);
- NAVK=k;NAVLAST_ROOT=navRoot(n)&&n.tab!=='dict';
+ NAVK=k;NAVLAST_ROOT=navRoot(n);
  Object.assign(S,n,{cell:null,q:'',game:null,rep:null,cmd:'',err:''});delete S.g;
  NAVPOP=true;try{render0()}finally{NAVPOP=false}
  try{const m=$('#body');if(m)m.scrollTop=0;scrollTo(0,0)}catch(x){}});
@@ -918,11 +918,14 @@ function gamePage(){
   const b=bests(),src=S.gsrc||'all',W=(L,f)=>{const o=GL;GL=L;try{return f()}finally{GL=o}};
   const nP=W('pron',()=>gPool(src).length),cnt=W('any',()=>gPool(src).length),nB=W('bn',()=>gPool(src).length),nE=W('en',()=>gPool(src).length),ac=W('any',()=>gPool(src,true).length);
   const pA=W('any',()=>picPool().length),pB=W('bn',()=>picPool().length),pE=W('en',()=>picPool().length),pAu=W('any',()=>picPool(true).length);
+  if(!S.gsrc){
+   const cats=[['all','🌐',G('All','সব'),cnt],['words','📖',G('Dictionary','অভিধান'),W('any',()=>gPool('words').length)],['sang','📚','Sangbusa',W('any',()=>gPool('sang').length)],['vocab','🖼️','VisualVocab',W('any',()=>gPool('vocab').length)],['sent','💬',G('Sentence','বাক্য'),W('any',()=>gPool('sent').length)],['grammar','📝',G('Grammar','ব্যাকরণ'),W('any',()=>gPool('grammar').length)]];
+   return `<h2>${t('game')}</h2><p class="en">${G('Choose a category to practise.','অনুশীলনের জন্য একটি বিভাগ বেছে নিন।')}</p><div class="home-grid ml-category-landing">${cats.map(([id,ic,name,n],i)=>`<button class="home-tile ml-category-tile tile-${i%8}" style="background:linear-gradient(135deg,${['#087d65,#159c78','#087f9e,#168fc0','#6541a6,#8b5bd0','#e57d11,#f6a11e','#147e89,#29a4a4','#465c7b,#738ba7'][i]} )" data-act="gsrc" data-s="${id}"><b>${ic} ${name}</b><small>${n} ${G('items','টি')}</small></button>`).join('')}</div>`;
+  }
   const LN={bn:G('Bangla','বাংলা'),en:G('English','ইংরেজি'),pron:G('pronunciation','উচ্চারণ'),any:''};
   const nd=(c,n,l)=>c<n?G('Needs at least '+n+' items'+(l==='any'?'.':' with '+LN[l]+'.'),'অন্তত '+n+'টি '+(l==='any'?'':LN[l]+'সহ ')+'আইটেম লাগবে।'):'';
   const card=(id,ic,ti,de,ex)=>`<div class="card gcard"><div class="top"><div><b class="mm">${ic} ${ti}</b><div class="en">${de}</div>${b[id]!==undefined?`<div class="en">🏆 ${G('Best','সেরা')}: ${b[id]}${/match/i.test(id)?' '+G('moves','চাল'):''}</div>`:''}${ex?`<div class="err">${ex}</div>`:''}</div><button class="btn sm" data-act="gstart" data-g="${id}">${G('Play','খেলুন')}</button></div></div>`;
-  return `<h2>${t('game')}</h2><p class="en">${G('Practice with your learning data. Pick what to practise:','আপনার শেখার ডাটা দিয়ে অনুশীলন করুন। কী অনুশীলন করবেন:')}</p>
-  <div class="game-sources"><button class="chip ${src==='all'?'on':''}" data-act="gsrc" data-s="all">🌐 ${G('All','সব')}</button><button class="chip ${src==='words'?'on':''}" data-act="gsrc" data-s="words">📖 ${G('Dictionary','অভিধান')}</button><button class="chip ${src==='sang'?'on':''}" data-act="gsrc" data-s="sang">📚 Sangbusa</button><button class="chip ${src==='vocab'?'on':''}" data-act="gsrc" data-s="vocab">🖼️ VisualVocab</button><button class="chip ${src==='sent'?'on':''}" data-act="gsrc" data-s="sent">💬 ${G('Sentence','বাক্য')}</button><button class="chip ${src==='grammar'?'on':''}" data-act="gsrc" data-s="grammar">📝 ${G('Grammar','ব্যাকরণ')}</button></div> <span class="en">(${cnt} ${G('items','টি')})</span>
+  return `<h2>${t('game')} <small class="ml-category-crumb">› ${esc(({all:G('All','সব'),words:G('Dictionary','অভিধান'),sang:'Sangbusa',vocab:'VisualVocab',sent:G('Sentence','বাক্য'),grammar:G('Grammar','ব্যাকরণ')})[src]||src)}</small></h2><button class="ml-category-back" data-act="gcatback">← ${G('All categories','সব বিভাগ')}</button><p class="en">${G('Practice with your learning data. Pick what to practise:','আপনার শেখার ডাটা দিয়ে অনুশীলন করুন। কী অনুশীলন করবেন:')}</p>
   ${src==='sang'?`${card('quizP','❓',G('Quiz: Marma → Pronunciation','কুইজ: মারমা → উচ্চারণ'),G('See the Marma word, choose the right pronunciation.','মারমা শব্দ দেখে সঠিক উচ্চারণ বাছুন।'),nd(nP,4,'pron'))}${card('quizP2','🔁',G('Quiz: Pronunciation → Marma','কুইজ: উচ্চারণ → মারমা'),G('See the pronunciation, choose the Marma word.','উচ্চারণ দেখে মারমা শব্দ বাছুন।'),nd(nP,4,'pron'))}${card('quiz','❓',G('Quiz: Marma → Bangla','কুইজ: মারমা → বাংলা'),G('10 questions, choose the right Bangla.','১০টি প্রশ্ন, সঠিক বাংলা বাছুন।'),nd(nB,4,'bn'))}${card('quiz2','🔁',G('Quiz: Bangla → Marma','কুইজ: বাংলা → মারমা'),G('See the Bangla, choose the Marma word.','বাংলা দেখে মারমা শব্দ বাছুন।'),nd(nB,4,'bn'))}${card('quizE','❓',G('Quiz: Marma → English','কুইজ: মারমা → ইংরেজি'),G('10 questions, choose the right English.','১০টি প্রশ্ন, সঠিক ইংরেজি বাছুন।'),nd(nE,4,'en'))}${card('quizE2','🔁',G('Quiz: English → Marma','কুইজ: ইংরেজি → মারমা'),G('See the English, choose the Marma word.','ইংরেজি দেখে মারমা শব্দ বাছুন।'),nd(nE,4,'en'))}`:`${card('quiz','❓',G('Quiz: Marma → Bangla','কুইজ: মারমা → বাংলা'),G('10 questions, choose the right Bangla.','১০টি প্রশ্ন, সঠিক বাংলা বাছুন।'),nd(nB,4,'bn'))}${card('quiz2','🔁',G('Quiz: Bangla → Marma','কুইজ: বাংলা → মারমা'),G('See the Bangla, choose the Marma word.','বাংলা দেখে মারমা শব্দ বাছুন।'),nd(nB,4,'bn'))}${card('quizE','❓',G('Quiz: Marma → English','কুইজ: মারমা → ইংরেজি'),G('10 questions, choose the right English.','১০টি প্রশ্ন, সঠিক ইংরেজি বাছুন।'),nd(nE,4,'en'))}${card('quizE2','🔁',G('Quiz: English → Marma','কুইজ: ইংরেজি → মারমা'),G('See the English, choose the Marma word.','ইংরেজি দেখে মারমা শব্দ বাছুন।'),nd(nE,4,'en'))}`}
   ${card('match','🧩',G('Match: Marma ↔ Bangla','জোড়া মেলান: মারমা ↔ বাংলা'),G('Match Marma words with their Bangla in fewest moves.','কম চালে মারমা শব্দের সাথে বাংলা মেলান।'),nd(nB,3,'bn'))}
   ${card('matchE','🧩',G('Match: Marma ↔ English','জোড়া মেলান: মারমা ↔ ইংরেজি'),G('Match Marma words with their English in fewest moves.','কম চালে মারমা শব্দের সাথে ইংরেজি মেলান।'),nd(nE,3,'en'))}
@@ -1479,6 +1482,7 @@ document.addEventListener('click',async e=>{
  else if(a==='rmpau'){const p=DB.lit.posts.find(x=>x.id===S.pf);if(p){adel(p.k);p.k=null;save();body()}}
  else if(a==='view'){CFG.views=CFG.views||{};CFG.views[S.tab]=d.v;store.set('ml_cfg',CFG);body()}
  else if(a==='gsrc'){S.gsrc=d.s;body()}
+ else if(a==='gcatback'){S.gsrc=null;S.game=null;body()}
  else if(a==='gstart'){gStartGame(d.g)}
  else if(a==='ghome'){S.game=null;body()}
  else if(a==='gagain'){if(S.game)gStartGame(S.game.id)}
@@ -1722,7 +1726,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
   thumb.style.height=th+'px';thumb.style.transform='translateY('+Math.max(0,Math.min(h-th,top))+'px)';
   bar.setAttribute('aria-valuenow',String(Math.round(100*el.scrollTop/max)));
  }
- function show(){update();bar.classList.add('ml-visible');clearTimeout(timer);if(!drag)timer=setTimeout(()=>bar.classList.remove('ml-visible'),850);}
+ function show(){update();bar.classList.add('ml-visible');clearTimeout(timer);if(!drag)timer=setTimeout(()=>bar.classList.remove('ml-visible'),2200);}
  document.addEventListener('scroll',show,{capture:true,passive:true});
  document.addEventListener('touchmove',show,{capture:true,passive:true});
  document.addEventListener('wheel',show,{passive:true});
@@ -2124,44 +2128,6 @@ main#body .grammar-cats .tab, main .grammar-cats .tab {
  #ml-page-scrollbar .ml-thumb{width:8px}
 }
 </style>
-<script id="ml-mobile-back-reliability-v2">
-(()=>{
-  // Keep browser/device Back synchronized with the app's own navigation state.
-  let lastTouch=0;
-  const goBack=()=>{
-    const before=JSON.stringify({tab:S.tab,sub:S.sub,view:S.view,cat:S.wcat,scat:S.ssub,vcat:S.vcat,lit:S.lcat,grammar:S.grammarCat});
-    if(history.state&&history.state.nav){history.back();return true}
-    if(S.sub){S.sub='';render();return true}
-    if(S.tab==='word'&&S.catLanding&&S.catLanding.word===false){S.catLanding.word=true;S.wcat='all';body();return true}
-    if(S.tab==='sent'&&S.catLanding&&S.catLanding.sent===false){S.catLanding.sent=true;S.ssub='all';body();return true}
-    if(S.tab==='vocab'&&S.catLanding&&S.catLanding.vocab===false){S.catLanding.vocab=true;S.vcat='all';body();return true}
-    if(S.tab==='grammar'&&S.grammarLanding===false){S.grammarLanding=true;S.grammarCat='__landing__';body();return true}
-    if(S.tab==='lit'&&S.litLanding===false){S.litLanding=true;S.lcat='__landing__';body();return true}
-    return false;
-  };
-  // Add a same-document history checkpoint so Android/iOS browser Back works
-  // even when the app was opened directly on a deep view.
-  try{
-    if(!history.state||!history.state.nav){
-      history.replaceState({...(history.state||{}),mlBackRoot:true},'');
-      history.pushState({...(history.state||{}),mlBackGuard:true},'');
-    }
-  }catch(_){}
-  addEventListener('popstate',()=>{
-    if(Date.now()-lastTouch<120)return;
-    lastTouch=Date.now();
-    // Existing app popstate handler handles normal navigation. This fallback
-    // only restores the category landing if no app navigation snapshot exists.
-    if(!history.state||!history.state.nav){
-      if(S.tab==='word'&&S.catLanding?.word===false){S.catLanding.word=true;S.wcat='all';body()}
-      else if(S.tab==='sent'&&S.catLanding?.sent===false){S.catLanding.sent=true;S.ssub='all';body()}
-      else if(S.tab==='vocab'&&S.catLanding?.vocab===false){S.catLanding.vocab=true;S.vcat='all';body()}
-      else if(S.tab==='grammar'&&S.grammarLanding===false){S.grammarLanding=true;S.grammarCat='__landing__';body()}
-      else if(S.tab==='lit'&&S.litLanding===false){S.litLanding=true;S.lcat='__landing__';body()}
-    }
-  });
-})();
-</script>
 
 </body>
 </html>
