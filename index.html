@@ -790,7 +790,7 @@ function catBar(k){const L=catList(k),cur=catCur(k),adm=isAdmin(),ed=S.cedt&&S.c
  const chips=`<div class="tabs catbar" style="padding:4px 0"><button class="chip ${cur==='all'?'on':''}" data-act="cat" data-k="${k}" data-c="all">${t('all')}</button>${L.map(x=>chipW(cur===x.id,'cat',`data-k="${k}" data-c="${esc(x.id)}"`,esc(x.name),k,x.id,adm)).join('')}</div>`;
  if(!adm)return chips;
  const editor=eo?`<div class="card" style="grid-column:1/-1"><b>✎ ${t('edit')}</b><input class="in" id="ct_edit" placeholder="${t('catName')}" value="${esc(eo.name)}"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="catsave" data-k="${k}" data-c="${esc(eo.id)}">${t('update')}</button><button class="btn sm dng" data-act="catdel" data-k="${k}" data-c="${esc(eo.id)}">${t('catDel')}</button><button class="btn sm ghost" data-act="catcancel">${t('cancel')}</button></div></div>`:'';
- const add=`<div class="card" style="grid-column:1/-1"><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="ct_name" style="flex:1;min-width:160px;margin:0" placeholder="${t('catName')}"><button class="btn sm" data-act="catadd" data-k="${k}">${t('catAdd')}</button></div></div>`;
+ const add=`<div class="card" style="grid-column:1/-1"><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="ct_name" style="flex:1;min-width:160px;margin:0" placeholder="${t('catName')}"><button class="btn sm" data-act="ml-cat-add" data-k="${k}">${t('catAdd')}</button></div></div>`;
  return chips+editor+add}
 const addBox=c=>isAdmin()?`<button class="btn" data-act="iadd" data-c="${c}">＋ ${t('addNew')}</button>${S.inl&&S.edit&&S.col===c?itemForm(c):''}`:'';
 function sentPage(){
@@ -2285,3 +2285,178 @@ main nav.tabs.grammar-cats > .tab {
 .ct-audio-tools .play{padding:2px 6px;min-width:25px}
 @media(max-width:520px){.cat-extra-editor .cell-edit{grid-template-columns:1fr}.cat-extra-head .ct-add-mini{width:25px;height:25px;min-width:25px}}
 </style>
+
+<style id="ml-category-pages-home-style">
+.ml-category-landing{padding:4px 0 14px}
+.ml-category-landing .home-grid{margin-top:8px}
+.ml-category-tile{position:relative;isolation:isolate;min-width:0}
+.ml-category-tile .tile-icon{font-size:1.5rem}
+.ml-category-tile .tile-arrow{right:12px;bottom:8px}
+.ml-category-pencil{position:absolute;right:7px;top:7px;z-index:3;width:27px;height:27px;border:1px solid #ffffff80;border-radius:8px;background:#0002;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.ml-category-edit{margin-top:12px}
+.ml-category-add{margin-top:18px}
+.ml-category-add .card{margin:0}
+.ml-category-add-title{font-size:.9rem;font-weight:700;margin-bottom:8px}
+.ml-category-back{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:7px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--sf);color:var(--tx);font-size:.85rem;cursor:pointer}
+.ml-gram-tile-wrap{position:relative;min-width:0}
+.ml-gram-menu{position:absolute;right:7px;top:38px;z-index:30;display:flex;flex-direction:column;min-width:116px;padding:5px;border:1px solid var(--bd);border-radius:9px;background:var(--sf);box-shadow:0 8px 22px #0003}
+.ml-gram-menu button{padding:8px 9px;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--tx);font-size:.82rem;cursor:pointer}
+.ml-gram-menu button:hover{background:var(--bg)}
+.ml-gram-menu .danger{color:#dc2626}
+#body:has(.ml-category-landing) #catExtraTables{display:none!important}
+#body .cat-extra-tables{display:block;position:relative;padding-bottom:40px}
+#body .cat-extra-tables .cat-extra-head{min-height:24px}
+#body .cat-extra-tables .cat-extra-head{position:static!important}\n#body .cat-extra-tables .ct-add-mini{position:absolute!important;right:9px!important;bottom:8px!important;display:flex!important;align-items:center;justify-content:center;margin:0!important;width:27px!important;height:27px!important;min-width:27px!important;padding:0!important;border-radius:8px!important}
+@media(max-width:420px){.ml-category-landing .home-grid{gap:8px}.ml-category-landing .home-tile{min-height:112px;padding:11px}.ml-category-landing .home-tile b{font-size:.92rem}}
+</style>
+<script id="ml-category-pages-home-script">
+(function(){
+ const palette=[
+  ['#087d65','#159c78'],['#087f9e','#168fc0'],['#6541a6','#8b5bd0'],
+  ['#e57d11','#f6a11e'],['#147e89','#29a4a4'],['#249b78','#5bc49b'],
+  ['#bd4777','#e16b91'],['#465c7b','#738ba7'],['#8b6b20','#c49a35']
+ ];
+ const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const grad=s=>{const c=palette[hash(s)%palette.length];return `linear-gradient(135deg,${c[0]},${c[1]})`};
+ const iconFor=(kind,i)=>({word:['📖','🔤','📚','🗂️'],vocab:['🖼️','🌿','🎨','🧩'],sent:['💬','🗣️','✍️','📜'],lit:['🌿','📜','📖','🪶'],grammar:['📝','🔠','📘','✏️']}[kind]||['📚','📘','✦'])[i%4];
+ const back=()=>`<button class="ml-category-back" data-act="ml-cat-back">← ${G('All categories','সব ক্যাটাগরি')}</button>`;
+ const tile=(kind,id,name,desc,index,action,editable=false,icon=null)=>{
+  const key=kind+':'+id;
+  return `<div class="ml-gram-tile-wrap"><button class="home-tile ml-category-tile tile-${index%8}" style="background:${grad(key)}" data-act="${action}" data-kind="${kind}" data-c="${esc(String(id))}"><span class="tile-icon">${icon||iconFor(kind,index)}</span><b>${esc(name)}</b><small>${esc(desc||'')}</small><span class="tile-arrow">→</span></button>${editable?`<button class="ml-category-pencil" data-act="${kind==='grammar'?'ml-gram-menu':'catedit'}" data-k="${kind==='lit'?'lit':kind}" data-c="${esc(String(id))}" title="Edit category" aria-label="Edit category">✎</button>`:''}${kind==='grammar'&&S.gramMenu===String(id)?`<div class="ml-gram-menu"><button data-act="gramcatrename" data-c="${esc(String(id))}">✎ Rename</button><button class="danger" data-act="gramcatremove" data-c="${esc(String(id))}">Delete</button></div>`:''}</div>`;
+ };
+ const genericEdit=(k)=>{
+  const ed=S.cedt&&S.cedt.k===k?S.cedt.id:null;
+  if(ed==null)return '';
+  const x=catList(k).find(z=>String(z.id)===String(ed));if(!x)return '';
+  return `<div class="card ml-category-edit"><b>✎ ${t('edit')}</b><input class="in" id="ct_edit" value="${esc(x.name)}" placeholder="${t('catName')}"><div class="grammar-admin-actions"><button class="btn sm" data-act="catsave" data-k="${k}" data-c="${esc(String(x.id))}">${t('update')}</button><button class="btn sm dng" data-act="catdel" data-k="${k}" data-c="${esc(String(x.id))}">${t('catDel')}</button><button class="btn sm ghost" data-act="catcancel">${t('cancel')}</button></div></div>`;
+ };
+ const genericAdd=k=>isAdmin()?`<div class="ml-category-add"><div class="card"><div class="ml-category-add-title">＋ ${t('catAdd')}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="in" id="ct_name" style="flex:1;min-width:140px;margin:0" placeholder="${t('catName')}"><button class="btn sm" data-act="ml-cat-add" data-k="${k}">${t('catAdd')}</button></div></div></div>`:'';
+ const genericLanding=(k,title,icon)=>{
+  const L=catList(k),allCount=k==='word'?DB.words.length:k==='sent'?DB.sentences.length:DB.vocab.length;
+  const entries=[tile(k,'all','All',`${allCount} ${k==='word'?'words':k==='sent'?'sentences':'items'}`,0,'ml-cat-open',false,icon),...L.map((x,i)=>{
+   const count=k==='word'?DB.words.filter(z=>catOf(k,z)===x.id).length:k==='sent'?DB.sentences.filter(z=>String(z.sub||'')===String(x.id)).length:DB.vocab.filter(z=>catOf(k,z)===x.id).length;
+   return tile(k,x.id,x.name,`${count} ${k==='word'?'words':k==='sent'?'sentences':'items'}`,i+1,'ml-cat-open',isAdmin());
+  })].join('');
+  return `<section class="ml-category-landing"><h2>${title}</h2><div class="home-grid">${entries}</div>${genericEdit(k)}${genericAdd(k)}</section>`;
+ };
+ const litLanding=()=>{
+  const cats=DB.lit.cats||[],count=DB.lit.posts.length;
+  const entries=[tile('lit','all','All',`${count} posts`,0,'ml-lit-open',false,'📚'),...cats.map((c,i)=>tile('lit',c.id,catName(c),`${DB.lit.posts.filter(p=>p.cat===c.id).length} posts`,i+1,'ml-lit-open',isAdmin(),'🌿'))].join('');
+  const eo=S.cedt&&S.cedt.k==='lit'?cats.find(x=>String(x.id)===String(S.cedt.id)):null;
+  const edit=eo?`<div class="card ml-category-edit"><b>✎ ${t('edit')}</b><input class="in" id="ke_en" placeholder="${t('catEn')}" value="${esc(eo.en||'')}"><input class="in" id="ke_bn" placeholder="${t('catBn')}" value="${esc(eo.bn||'')}"><div class="grammar-admin-actions"><button class="btn sm" data-act="litsave" data-c="${esc(eo.id)}">${t('update')}</button>${isMain()?`<button class="btn sm dng" data-act="delcat" data-id="${esc(eo.id)}">${t('catDel')}</button>`:''}<button class="btn sm ghost" data-act="catcancel">${t('cancel')}</button></div></div>`:'';
+  const add=isAdmin()?`<div class="ml-category-add"><div class="card"><div class="ml-category-add-title">＋ ${t('catAdd')}</div><input class="in" id="k_en" placeholder="${t('catEn')}"><input class="in" id="k_bn" placeholder="${t('catBn')}"><button class="btn sm" data-act="ml-lit-add">${t('catAdd')}</button></div></div>`:'';
+  return `<section class="ml-category-landing"><h2>${t('lit')}</h2><div class="home-grid">${entries}</div>${edit}${add}</section>`;
+ };
+ const grammarLanding=()=>{
+  const old=window.__mlOldGrammarPage;
+  if(old)old(); // initialize the existing default categories and lessons without changing their data
+  const cats=DB.grammarCats||[];
+  const all=Object.values(DB.grammarLessons||{}).reduce((n,a)=>n+(a||[]).length,0);
+  const entries=[tile('grammar','__all__','All',`${all} lessons`,0,'ml-gram-open',false,'📚'),...cats.map((c,i)=>tile('grammar',c.id,CFG.lang==='bn'?(c.bn||c.name):c.name,`${(DB.grammarLessons[c.id]||[]).length} lessons`,i+1,'ml-gram-open',isAdmin(),'📝'))].join('');
+  return `<section class="ml-category-landing"><h2>Grammar</h2><p class="en">Learn Marma grammar step by step with examples.</p><div class="home-grid">${entries}</div>${isAdmin()?`<div class="ml-category-add"><button class="btn sm" data-act="ml-gram-add-category">＋ Add Category</button></div>`:''}</section>`;
+ };
+ window.__mlOldGrammarPage=window.grammarPage;
+ window.wordPage=function(){
+  if(!S.catLanding||S.catLanding.word!==false)return genericLanding('word',t('dict'),'📖');
+  const L=sortItems(catFilter('word',DB.words),getSort('dict'));
+  return `<h2>${t('dict')}</h2>${back()}${addBox('words')}${L.length?`<div class="wgrid">${L.map(i=>card('words',i,false)).join('')}</div>`:`<p class="note">${t('empty')}</p>`}`;
+ };
+ window.sentPage=function(){
+  if(!S.catLanding||S.catLanding.sent!==false)return genericLanding('sent',t('sent'),'💬');
+  const L=sortItems(catFilter('sent',DB.sentences),getSort('sent'));
+  return `<h2>${t('sent')}</h2>${back()}${addBox('sentences')}${L.length?L.map(i=>card('sentences',i,false)).join(''):`<p class="note">${t('empty')}</p>`}`;
+ };
+ window.vocabPage=function(){
+  if(!S.catLanding||S.catLanding.vocab!==false)return genericLanding('vocab',t('vocab'),'🖼️');
+  const adm=isAdmin(),L=sortItems(catFilter('vocab',DB.vocab),getSort('vocab'));
+  return `<h2>${t('vocab')}</h2>${back()}${adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:''}${adm&&S.vf?vform():''}${L.length?L.map(vcard).join(''):`<p class="note">${t('empty')}</p>`}`;
+ };
+ window.grammarPage=function(){
+  if(S.grammarLanding!==false)return grammarLanding();
+  const cats=DB.grammarCats||[],admin=isAdmin(),all=S.grammarCat==='__all__';
+  const form=admin&&S.gramEdit?`<div class="grammar-form card"><h3>${S.gramEdit.id?'Edit lesson':'Add lesson'} · ${esc(cats.find(c=>c.id===S.grammarCat)?.name||'Category')}</h3><input class="in" id="ge_title" placeholder="Lesson title" value="${esc(S.gramEdit.title||'')}"><textarea class="in" id="ge_detail" rows="3" placeholder="Explanation / description">${esc(S.gramEdit.detail||'')}</textarea><textarea class="in" id="ge_example" rows="3" placeholder="Example (optional)">${esc(S.gramEdit.example||'')}</textarea><textarea class="in" id="ge_structure" rows="2" placeholder="Lesson structure / formula (optional)">${esc(S.gramEdit.structure||'')}</textarea><label class="en" for="ge_audio">Audio pronunciation / lesson audio (optional)</label><input class="in" id="ge_audio" type="file" accept="audio/*"><small class="en">Optional audio file · recommended size under 5 MB${S.gramEdit.audio?' · Existing audio is saved unless you choose a new file':''}</small><div class="grammar-admin-actions"><button class="btn sm" data-act="gramsave">Save lesson</button><button class="btn sm ghost" data-act="gramcancel">Cancel</button></div></div>`:'';
+  const lessonHTML=(x,i)=>`<details class="card grammar-card"><summary><span class="grammar-n">${['A','文','◷','✦','♡'][i%5]}</span><span><b>${esc(x.title||'Untitled')}</b><small>${esc(x.detail||'')}</small></span><span class="grammar-arrow">›</span></summary><div class="grammar-detail"><p>${esc(x.detail||'')}</p>${x.example?`<p><b>Example:</b> ${esc(x.example)}</p>`:''}${x.structure?`<div class="grammar-structure"><b>Lesson structure:</b><p>${esc(x.structure)}</p></div>`:''}${x.audio?`<audio controls preload="none" class="grammar-audio" src="${esc(x.audio)}"></audio>`:''}${admin?`<div class="grammar-admin-actions"><button class="btn sm" data-act="gramedit" data-id="${esc(x.id)}">Edit</button><button class="btn sm dng" data-act="gramdelete" data-id="${esc(x.id)}">Remove</button></div>`:''}</div></details>`;
+  let content='';
+  if(all){
+   content=cats.map(c=>`<h3>${esc(CFG.lang==='bn'?(c.bn||c.name):c.name)}</h3>${(DB.grammarLessons[c.id]||[]).map(lessonHTML).join('')||'<p class="note">No lessons in this category yet.</p>'}`).join('');
+  }else{
+   const active=S.grammarCat||'basics',data=DB.grammarLessons[active]||[];
+   content=`${admin?`<div class="grammar-admin-actions"><button class="btn sm" data-act="gramadd">＋ Add New Lesson</button></div>`:''}${form}${data.map(lessonHTML).join('')||`<p class="note">No lessons in this category yet.</p>`}`;
+  }
+  const addAll=admin&&all?`<div class="grammar-admin-actions"><button class="btn sm" data-act="ml-gram-add-all">＋ Add New Lesson</button></div>`:'';
+  return `<h2>Grammar</h2>${back()}${addAll}${content}`;
+ };
+ window.litPage=function(){
+  if(S.litLanding!==false)return litLanding();
+  const pn=pins(),lm=getSort('lit'),pt=p=>(p.title||p.body||'').trim();
+  let ps=DB.lit.posts.filter(p=>S.lcat==='all'||p.cat===S.lcat);
+  if(lm==='old')ps=[...ps].reverse();else if(lm==='az')ps=[...ps].sort((a,b)=>pt(a).localeCompare(pt(b),'bn'));
+  ps=ps.sort((a,b)=>(pn.includes(b.id)?1:0)-(pn.includes(a.id)?1:0));
+  return `<h2>${t('lit')}</h2>${back()}<button class="btn" data-act="newpost">＋ ${t('createPost')}</button>${ps.map(post).join('')||`<p class="note">${t('noPosts')}</p>`}`;
+ };
+ // Capture tab entry and category creation so the original handlers retain their normal save logic.
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='tab'){
+   const tab=b.dataset.t;
+   S.catLanding={word:true,sent:true,vocab:true};
+   if(tab==='grammar'){S.grammarLanding=true;S.grammarCat='__landing__';S.gramMenu=null}
+   if(tab==='lit'){S.litLanding=true;S.lcat='__landing__'}
+   if(tab==='sent')S.ssub='all';
+  }
+  if(a==='gramcatremove'){S.grammarLanding=true;S.grammarCat='__landing__';S.gramMenu=null}
+ },true);
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='ml-cat-open'){
+   const k=b.dataset.kind,id=b.dataset.c;
+   S.catLanding=S.catLanding||{};S.catLanding[k]=false;
+   S[CATS[k].sel]=id;
+   body();return;
+  }
+  if(a==='ml-gram-open'){
+   S.grammarLanding=false;S.gramMenu=null;S.grammarCat=b.dataset.c==='__all__'?'__all__':b.dataset.c;S.gramEdit=null;body();return;
+  }
+  if(a==='ml-cat-add'){
+   if(!isAdmin())return;
+   const k=b.dataset.k,n=val('ct_name').trim(),c=CATS[k];if(!n||!c)return;
+   DB[c.store]=DB[c.store]||[];
+   if(c.byId){const x={id:uid(),name:n};DB[c.store].push(x);S[c.sel]=x.id}
+   else{if(!catList(k).some(x=>x.name===n))DB[c.store].push({id:uid(),name:n});S[c.sel]=n}
+   S.catLanding=S.catLanding||{};S.catLanding[k]=false;save();body();return;
+  }
+  if(a==='ml-gram-add-category'){
+   if(!isAdmin())return;
+   const name=prompt('New grammar category name:');if(!name||!name.trim())return;
+   const id='gc_'+uid();DB.grammarCats=DB.grammarCats||[];DB.grammarCats.push({id,name:name.trim(),bn:name.trim()});
+   DB.grammarLessons=DB.grammarLessons||{};DB.grammarLessons[id]=DB.grammarLessons[id]||[];
+   S.grammarLanding=false;S.grammarCat=id;save();body();return;
+  }
+  if(a==='ml-lit-open'){S.litLanding=false;S.lcat=b.dataset.c;S.cedt=null;body();return}
+  if(a==='ml-cat-back'){
+   if(S.tab==='word'){S.catLanding=S.catLanding||{};S.catLanding.word=true;S.wcat='all'}
+   if(S.tab==='sent'){S.catLanding=S.catLanding||{};S.catLanding.sent=true;S.ssub='all';S.gramEdit=null}
+   if(S.tab==='vocab'){S.catLanding=S.catLanding||{};S.catLanding.vocab=true;S.vcat='all';S.vf=null}
+   if(S.tab==='grammar'){S.grammarLanding=true;S.grammarCat='__landing__';S.gramEdit=null;S.gramMenu=null}
+   if(S.tab==='lit'){S.litLanding=true;S.lcat='__landing__';S.pf=null}
+   body();return;
+  }
+  if(a==='ml-gram-menu'){S.gramMenu=S.gramMenu===String(b.dataset.c)?null:String(b.dataset.c);body();return}
+  if(a==='ml-gram-add-all'){
+   const cats=DB.grammarCats||[];if(!cats.length)return;
+   const choice=prompt('Enter category name for this lesson:\n'+cats.map((c,i)=>`${i+1}. ${c.name}`).join('\n'));
+   if(!choice)return;
+   const n=Number(choice),c=cats[n-1]||cats.find(x=>x.name.toLowerCase()===choice.trim().toLowerCase());
+   if(!c){alert('Category not found.');return}
+   S.grammarCat=c.id;S.grammarLanding=false;S.gramEdit={id:'',title:'',detail:'',example:'',structure:'',audio:''};body();return;
+  }
+  if(a==='ml-lit-add'){
+   if(!isAdmin())return;
+   const en=val('k_en'),bn=val('k_bn');if(!en&&!bn)return;
+   const c={id:uid(),en,bn};DB.lit.cats.push(c);S.lcat=c.id;S.litLanding=false;S.cedt=null;save();body();return;
+  }
+ });
+})();
+</script>
