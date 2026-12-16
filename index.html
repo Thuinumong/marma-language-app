@@ -2115,9 +2115,33 @@ main#body .grammar-cats .tab, main .grammar-cats .tab {
  el('ml-audio-cancel').addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  el('ml-audio-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('audio/')){status('Please choose an audio file.');return}if(f.size>20*1024*1024){status('File is larger than 20 MB. Please choose a smaller file.');return}setSource(f,f.name)});
- el('ml-rec-start').addEventListener('click',async()=>{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('Recording is not supported in this browser. You can upload an audio file instead.');return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t));recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stopTracks();if(canceling){chunks=[];return}const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});setSource(blob,'marma-recording.'+((blob.type.split('/')[1]||'webm').split(';')[0]));el('ml-rec-start').disabled=false;el('ml-rec-pause').disabled=true;el('ml-rec-stop').disabled=true;el('ml-rec-pause').textContent='Pause'};recorder.start();startedAt=Date.now();pausedAt=0;el('ml-rec-start').disabled=true;el('ml-rec-pause').disabled=false;el('ml-rec-stop').disabled=false;status('Recording… Speak clearly into your microphone.')}catch(err){stopTracks();status('Microphone permission was denied or unavailable. Allow microphone access, or upload a file.')}});
+ el('ml-rec-start').addEventListener('click',async()=>{
+  if(!window.isSecureContext){status('Microphone needs a secure HTTPS page. Open the app using its https:// GitHub Pages address.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status('This browser does not support microphone recording. Please use the latest Chrome or Edge, or upload an audio file.');return}
+  const recBtn=el('ml-rec-start');recBtn.disabled=true;status('Requesting microphone permission…');
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const candidates=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'];
+   const mime=candidates.find(t=>window.MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+   recorder=mime?new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:128000}):new MediaRecorder(stream);
+   chunks=[];canceling=false;
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+   recorder.onerror=e=>{const msg=e.error?.message||'Unknown recording error';status('Recording error: '+msg);stopTracks();recBtn.disabled=false;el('ml-rec-pause').disabled=true;el('ml-rec-stop').disabled=true};
+   recorder.onstop=()=>{
+    stopTracks();if(canceling){chunks=[];return}
+    const type=recorder.mimeType||chunks.find(c=>c.type)?.type||'audio/webm';
+    const blob=new Blob(chunks,{type});
+    recBtn.disabled=false;el('ml-rec-pause').disabled=true;el('ml-rec-stop').disabled=true;el('ml-rec-pause').textContent='Pause';
+    if(!blob.size){status('No audio data was captured. Check microphone permission/input and try again.');return}
+    setSource(blob,'marma-recording.'+((type.split('/')[1]||'webm').split(';')[0]));
+   };
+   recorder.start(250);
+   el('ml-rec-pause').disabled=false;el('ml-rec-stop').disabled=false;
+   status('Recording… Speak now. Press Stop when finished.');
+  }catch(err){stopTracks();recBtn.disabled=false;const name=err?.name||'';const detail=name==='NotAllowedError'?'Microphone permission is blocked. Click the lock icon beside the address bar → Site settings → Microphone → Allow, then reload.':name==='NotFoundError'?'No microphone was found. Connect or enable a microphone in Windows Settings.':name==='NotReadableError'?'The microphone is busy in another app. Close other apps using it and try again.':(err?.message||'Allow microphone access in Chrome/Edge site settings.');status(detail)}
+ });
  el('ml-rec-pause').addEventListener('click',()=>{if(!recorder)return;if(recorder.state==='recording'){recorder.pause();el('ml-rec-pause').textContent='Resume';status('Recording paused.')}else if(recorder.state==='paused'){recorder.resume();el('ml-rec-pause').textContent='Pause';status('Recording resumed…')}});
- el('ml-rec-stop').addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive')recorder.stop()});
+ el('ml-rec-stop').addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){status('Finishing recording…');try{recorder.requestData()}catch(_){}recorder.stop()}});
  function wavBlob(buffer,start,end){const rate=buffer.sampleRate,from=Math.max(0,Math.floor(start*rate)),to=Math.min(buffer.length,Math.floor(end*rate)),length=to-from;if(length<1)throw Error('Invalid trim range');const channels=buffer.numberOfChannels,bytes=44+length*channels*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};write(0,'RIFF');v.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,bytes-44,true);let off=44;for(let i=0;i<length;i++)for(let c=0;c<channels;c++){let x=buffer.getChannelData(c)[from+i];x=Math.max(-1,Math.min(1,x));v.setInt16(off,x<0?x*32768:x*32767,true);off+=2}return new Blob([ab],{type:'audio/wav'})}
  el('ml-audio-save').addEventListener('click',async()=>{if(!target||!sourceBlob)return;const button=el('ml-audio-save');button.disabled=true;try{let finalBlob=sourceBlob;const duration=Number(el('ml-audio-preview').duration);const start=Number(el('ml-audio-start').value||0),end=Number(el('ml-audio-end').value||duration);if(!Number.isFinite(duration)||duration<=0)throw Error('Audio duration could not be read.');if(start<0||end>duration+0.05||end<=start)throw Error('Please set a valid start and end time.');if(start>0.001||end<duration-0.05){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error('Audio trimming is not supported in this browser.');const ctx=new Ctx();try{const decoded=await ctx.decodeAudioData(await sourceBlob.arrayBuffer());finalBlob=wavBlob(decoded,start,end)}finally{await ctx.close()}}const ext=finalBlob.type==='audio/wav'?'wav':(sourceName.split('.').pop()||'webm');const file=new File([finalBlob],'marma-audio-'+Date.now()+'.'+ext,{type:finalBlob.type||'audio/webm'});const dt=new DataTransfer();dt.items.add(file);target.files=dt.files;target.dispatchEvent(new Event('change',{bubbles:true}));status('Audio added to the form. Save the lesson/word/table to keep it.');close()}catch(err){status(err.message||'Could not process this audio.');button.disabled=false}});
  // Replace ordinary audio file pickers with one compact inline audio icon.
@@ -2503,3 +2527,33 @@ main nav.tabs.grammar-cats > .tab {
  });
 })();
 </script>
+
+
+<style id="ml-category-responsive-equal-max4">
+/* Category tiles: equal dimensions, responsive 2/3/4 columns, never more than four. */
+#body .catbar:not(.grammar-cats),
+#body .grammar-cats,
+#body .ml-category-landing .home-grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;align-items:stretch!important;
+}
+#body .catbar:not(.grammar-cats) .cw,
+#body .grammar-cats .gram-cat-wrap{min-width:0!important;width:100%!important;height:100%!important}
+#body .catbar:not(.grammar-cats) .chip,
+#body .grammar-cats .tab{
+ width:100%!important;height:100%!important;min-height:64px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;overflow-wrap:anywhere!important;
+}
+#body .ml-category-landing .home-grid .home-tile{
+ width:100%!important;min-width:0!important;min-height:112px!important;
+ height:100%!important;box-sizing:border-box!important;
+}
+@media(min-width:560px){
+ #body .catbar:not(.grammar-cats),#body .grammar-cats,#body .ml-category-landing .home-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:900px){
+ #body .catbar:not(.grammar-cats),#body .grammar-cats,#body .ml-category-landing .home-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+</style>
