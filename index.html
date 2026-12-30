@@ -515,7 +515,7 @@ fpHelp:['Enter the email or phone number of your account. We will send a 6-digit
 otpPh:['6-digit code','৬ সংখ্যার কোড'],resetBtn:['Change password','পাসওয়ার্ড বদলান'],
 e_nouser:['No account found with this email or phone.','এই ইমেইল বা ফোনে কোনো অ্যাকাউন্ট নেই।'],e_otp:['Wrong code. Try again.','কোড ভুল। আবার চেষ্টা করুন।'],e_otpexp:['The code has expired or too many wrong tries. Please request a new one.','কোডের মেয়াদ শেষ বা অনেকবার ভুল হয়েছে। নতুন কোড নিন।'],e_send:['Could not send the code. Check your internet and try again.','কোড পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'],e_wait:['Please wait a few seconds before asking for a new code.','নতুন কোড নেওয়ার আগে কয়েক সেকেন্ড অপেক্ষা করুন।'],
 pwReset:['Password changed. Please log in.','পাসওয়ার্ড বদলানো হয়েছে। এখন লগ ইন করুন।'],e_mis:['Passwords do not match.','পাসওয়ার্ড দুটি মেলেনি।'],pwDone:['Password changed ✔','পাসওয়ার্ড বদলানো হয়েছে ✔'],
-upd:['Updates','আপডেট'],newVer:['New version available','নতুন ভার্সন এসেছে'],download:['Download','ডাউনলোড'],current:['Installed','চলমান'],curVer:['Installed version','আপনার ভার্সন'],noUpd:['No updates yet.','এখনো কোনো আপডেট নেই।'],verPh:['Version (e.g. 5.0)','ভার্সন (যেমন 5.0)'],linkPh:['APK download link (https://...)','APK ডাউনলোড লিংক (https://...)'],notePh:['What is new (optional)','নতুন কী আছে (ঐচ্ছিক)'],addVer:['Publish update','আপডেট প্রকাশ করুন'],verBad:['Version must look like 1.0','ভার্সন এভাবে লিখুন: 1.0'],linkBad:['Enter a valid https link','সঠিক https লিংক দিন'],updNote:['Only the main admin can publish updates. Users see a notice and the download link.','শুধু মূল অ্যাডমিন আপডেট প্রকাশ করতে পারবে। ইউজাররা নোটিশ ও ডাউনলোড লিংক দেখবে।'],tblNote:['Tap a box to edit it: Marma, pronunciation, Bangla, English and audio. Leave any field empty.','বক্সে ট্যাপ করে সম্পাদনা করুন: মর্ম, উচ্চারণ, বাংলা, ইংরেজি ও অডিও। যেকোনো ফিল্ড খালি রাখা যাবে।']};
+upd:['Updates','আপডেট'],newVer:['New version available','নতুন ভার্সন এসেছে'],download:['Download','ডাউনলোড'],current:['Installed','চলমান'],curVer:['Installed version','আপনার ভার্সন'],noUpd:['No updates yet.','এখনো কোনো আপডেট নেই।'],verPh:['Version (e.g. 1.0)','ভার্সন (যেমন 1.0)'],linkPh:['APK download link (https://...)','APK ডাউনলোড লিংক (https://...)'],notePh:['What is new (optional)','নতুন কী আছে (ঐচ্ছিক)'],addVer:['Publish update','আপডেট প্রকাশ করুন'],verBad:['Version must look like 1.0','ভার্সন এভাবে লিখুন: 1.0'],linkBad:['Enter a valid https link','সঠিক https লিংক দিন'],updNote:['Only the main admin can publish updates. Users see a notice and the download link.','শুধু মূল অ্যাডমিন আপডেট প্রকাশ করতে পারবে। ইউজাররা নোটিশ ও ডাউনলোড লিংক দেখবে।'],tblNote:['Tap a box to edit it: Marma, pronunciation, Bangla, English and audio. Leave any field empty.','বক্সে ট্যাপ করে সম্পাদনা করুন: মর্ম, উচ্চারণ, বাংলা, ইংরেজি ও অডিও। যেকোনো ফিল্ড খালি রাখা যাবে।']};
 Object.assign(TX,{
 vocab:['VisualVocab','ভিজ্যুয়াল ভোকাব'],createPost:['Create Post','পোস্ট তৈরি করুন'],
 pAud:['Marma Pronunciation (Optional)','মারমা উচ্চারণ (ঐচ্ছিক)'],pImg:['Marma Tradition Related (Optional)','মারমা ঐতিহ্য সম্পর্কিত (ঐচ্ছিক)'],
@@ -560,7 +560,7 @@ lit:{cats:[{id:'c1',en:'Story',bn:'গল্প'},{id:'c2',en:'Poem',bn:'কব�
 const E=()=>({m:'',p:'',b:'',e:'',k:null});
 function HK(h){h=(h||'').toLowerCase();return /pron|উচ্চারণ/.test(h)?'p':/বাংলা|bangla|bengali/.test(h)?'b':/english|ইংরেজি/.test(h)?'e':'m'}
 function normT(x){if(!x||!Array.isArray(x.rows))return x;x.cols=x.cols||[];x.rows.forEach(r=>{r.c=(r.c||[]).map((y,ci)=>{if(y&&('t' in y)){const n=E();n[HK(x.cols[ci])]=y.t||'';n.k=y.k||null;return n}return y||E()})});return x}
-const APP_VER='8.0';
+const APP_VER='1.0';
 const safeLink=l=>/^https?:\/\//i.test(l||'');
 const vcmp=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 let DB=store.get('ml_db',null)||clone(SEED);
@@ -2475,3 +2475,42 @@ main nav.tabs.grammar-cats > .tab {
  });
 })();
 </script>
+
+<style id="ml-final-mobile-table-scroll-v1">
+/* Final fix: allow table content to pan horizontally on phones, including landscape. */
+#app.shell main#body .tblw,
+#app.shell main#body .tw,
+#app.shell main#body .tblw .tw {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#app.shell main#body .tw {
+  display: block !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-x: contain !important;
+  touch-action: pan-x pan-y pinch-zoom !important;
+  scrollbar-width: thin !important;
+}
+#app.shell main#body .tw > table,
+#app.shell main#body .tw table {
+  width: max-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  table-layout: auto !important;
+}
+#app.shell main#body .tw th,
+#app.shell main#body .tw td {
+  touch-action: pan-x pan-y pinch-zoom !important;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #app.shell main#body .tw {
+    max-height: 72vh !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+  }
+}
+</style>
