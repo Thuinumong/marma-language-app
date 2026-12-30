@@ -652,7 +652,7 @@ const gimg=it=>it&&it.img?`<img class="gimg" data-ik="${esc(it.img)}" alt="">`:'
 const vcard=it=>{const k='vocab:'+it.id,f=favs().includes(k),adm=isAdmin()?`<div><button class="btn sm" data-act="vedit" data-id="${it.id}">${t('edit')}</button><button class="btn sm dng" data-act="vdel" data-id="${it.id}">${t('del')}</button></div>`:'';
  return `<div class="card vc ml-movable" data-move-kind="vocab" data-move-id="${esc(it.id)}"><div style="display:flex;gap:12px;align-items:flex-start">${it.img?`<img class="vimg" data-ik="${esc(it.img)}"${it.imgf?` data-fk="${esc(it.imgf)}"`:''} alt="">`:''}<div style="flex:1;min-width:0"><div class="top"><div><div class="mm">${esc(it.marma)}</div>${it.pron?`<div class="pr">${esc(it.pron)}</div>`:''}</div><div class="acts">${au(it.k)}<button class="star" data-act="fav" data-k="${esc(k)}" aria-label="favourite">${f?'★':'☆'}</button></div></div>${it.bn?`<div class="bn">${esc(it.bn)}</div>`:''}${it.en?`<div class="en">${esc(it.en)}</div>`:''}</div></div>${adm}</div>`};
 function vocabPage(){const adm=isAdmin(),L=sortItems(catFilter('vocab',DB.vocab),getSort('vocab'));
- return `<h2>${t('vocab')}</h2>${bar('vocab',true)}${catBar('vocab')}`+(adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:'')+(adm&&S.vf?vform():'')+(L.length?`<div class="ml-vocab-view-grid ${getView('vocab')==='grid'?'vocab-grid-view':'vocab-single-view'}">${L.map(vcard).join('')}</div>`:`<p class="note">${t('empty')}</p>`)}
+ return `<h2>${t('vocab')}</h2>${bar('vocab',true)}${catBar('vocab')}`+(adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:'')+(adm&&S.vf?vform():'')+(L.length?`<div class="wgrid ml-vocab-view-grid">${L.map(vcard).join('')}</div>`:`<p class="note">${t('empty')}</p>`)}
 const TABS=['home','word','sang','vocab','grammar','sent','translator','lit','game'];
 const favKey=()=>'ml_fav_'+ME,favs=()=>store.get(favKey(),[]);
 const userHistoryKey=()=>'ml_user_history_'+ME;
@@ -2383,7 +2383,7 @@ main nav.tabs.grammar-cats > .tab {
  window.vocabPage=function(){
   if(!S.catLanding||S.catLanding.vocab!==false)return genericLanding('vocab',t('vocab'),'🖼️');
   const adm=isAdmin(),L=sortItems(catFilter('vocab',DB.vocab),getSort('vocab'));
-  return `<h2>${t('vocab')} <small class="ml-category-crumb">› ${esc(catCur('vocab')==='all'?'All':(catList('vocab').find(x=>String(x.id)===String(catCur('vocab')))?.name||catCur('vocab')))}</small></h2>${back()}${bar('vocab',true)}${adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:''}${adm&&S.vf?vform():''}${L.length?`<div class="ml-vocab-view-grid">${L.map(vcard).join('')}</div>`:`<p class="note">${t('empty')}</p>`}`;
+  return `<h2>${t('vocab')} <small class="ml-category-crumb">› ${esc(catCur('vocab')==='all'?'All':(catList('vocab').find(x=>String(x.id)===String(catCur('vocab')))?.name||catCur('vocab')))}</small></h2>${back()}${bar('vocab',true)}${adm?`<button class="btn" data-act="vadd">＋ ${t('addNew')}</button>`:''}${adm&&S.vf?vform():''}${L.length?`<div class="wgrid ml-vocab-view-grid">${L.map(vcard).join('')}</div>`:`<p class="note">${t('empty')}</p>`}`;
  };
  window.grammarPage=function(){
   if(S.grammarLanding!==false)return grammarLanding();
@@ -2525,30 +2525,4 @@ main nav.tabs.grammar-cats > .tab {
 </style>
 
 
-<style id="ml-vocab-grid-two-columns-only-when-zoomed">
-/* Default: VisualVocab entries stay in one column in every view. */
-#app.shell main#body .ml-vocab-view-grid {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 10px !important;
-  align-items: stretch !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-#app.shell main#body .ml-vocab-view-grid > .vc {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  overflow-wrap: anywhere !important;
-}
-/* Only the first (Grid) view becomes two columns after app zoom-in. */
-html.ml-vocab-zoomed #app.shell main#body .ml-vocab-view-grid.vocab-grid-view {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
-#app.shell main#body .ml-vocab-view-grid > .vc .mm,
-#app.shell main#body .ml-vocab-view-grid > .vc .bn,
-#app.shell main#body .ml-vocab-view-grid > .vc .en {
-  overflow-wrap: anywhere !important;
-  word-break: break-word !important;
-}
-</style>
+
