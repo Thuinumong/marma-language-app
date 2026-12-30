@@ -2476,24 +2476,21 @@ main nav.tabs.grammar-cats > .tab {
 })();
 </script>
 
-<style id="ml-final-mobile-table-scroll-v1">
-/* Final fix: allow table content to pan horizontally on phones, including landscape. */
-#app.shell main#body .tblw,
+
+<style id="ml-release-1-0-sangbusa-landscape-scroll-and-bottom-button">
+/* Release 1.0: keep Sangbusa table data horizontally scrollable on touch devices,
+   including landscape orientation and when the table is zoomed. */
 #app.shell main#body .tw,
 #app.shell main#body .tblw .tw {
-  box-sizing: border-box !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-}
-#app.shell main#body .tw {
   display: block !important;
   width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   overflow-x: auto !important;
-  overflow-y: hidden !important;
+  overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior-x: contain !important;
   touch-action: pan-x pan-y pinch-zoom !important;
-  scrollbar-width: thin !important;
 }
 #app.shell main#body .tw > table,
 #app.shell main#body .tw table {
@@ -2506,11 +2503,23 @@ main nav.tabs.grammar-cats > .tab {
 #app.shell main#body .tw td {
   touch-action: pan-x pan-y pinch-zoom !important;
 }
-@media (orientation: landscape) and (max-height: 600px) {
-  #app.shell main#body .tw {
-    max-height: 72vh !important;
-    overflow-x: auto !important;
-    overflow-y: auto !important;
-  }
+/* Sangbusa Add New Table stays in normal document flow at the very bottom. */
+#app.shell main#body .sang-add-bar {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: auto !important;
+  width: 100% !important;
+  max-width: 260px !important;
+  margin: 18px auto 8px !important;
+}
+#app.shell main#body .sang-add-bar .btn {
+  width: 100% !important;
+  box-shadow: none !important;
+}
+#app.shell main#body:has(.sang-add-bar) {
+  padding-bottom: 40px !important;
 }
 </style>
